@@ -1,5 +1,7 @@
 # Solana Transaction Reconciler
 
+**Live site:** https://solana-tx-reconciler.vercel.app
+
 Read-only Solana mainnet transaction reconciler. Paste a transaction signature (or a Solscan / Solana Explorer link) and, optionally, the balance changes you expected. The app reads the finalised transaction from a public RPC and calculates exact per-account SOL and SPL token balance changes, the network fee, SOL conservation, and any difference against your expected values.
 
 Inspired by [@agenv2runit's "Settlement Replay"](https://x.com/agenv2runit/status/2133360214330192238). Unlike prose transaction explainers, this tool focuses strictly on the accounting maths.
@@ -57,6 +59,22 @@ Scripts: `npm run dev`, `npm run build`, `npm run preview`, `npm test`, `npm run
 | `tests/app.test.tsx` | 11 | Validation error summary and focus, SOL match, SPL mismatch, failed tx banner, not-found and RPC error states, plus 5 axe-core checks in jsdom (empty form, validation error, reconciled result, failed tx, RPC error) |
 
 Also run and passing: `tsc --noEmit`, `eslint .` and `vite build`.
+
+### Live accessibility check
+
+On 17 December 2026, axe-core 4.14.1 was run in headless Chrome against the deployed site, with the WCAG 2.0 and 2.1 A and AA rules and best-practice rules. **9 states, 0 violations and 0 items needing review:**
+
+1. empty form
+2. validation error summary
+3. live mainnet SOL transfer (all matched)
+4. live mainnet USDC transfer (mismatch)
+5. live mainnet failed transaction
+6. transaction not found (simulated `result: null`)
+7. RPC rate-limit error (simulated HTTP 429)
+8. loading state (requests held open)
+9. 375 px mobile screen with reconciled result (no horizontal overflow)
+
+The live mainnet lookups in this run answered HTTP 200 from `https://solana-rpc.publicnode.com` with `access-control-allow-origin: *`.
 
 ### Not yet tested
 
