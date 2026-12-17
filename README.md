@@ -16,7 +16,7 @@ Inspired by [@agenv2runit's "Settlement Replay"](https://x.com/agenv2runit/statu
 - **Expected vs actual**: add optional expected balance changes per account and asset (`SOL`, a known symbol, or a Base58 mint address) to flag exact matches and mismatches with exact differences.
 - **Failed transactions**: detects `meta.err`, displays the on-chain error, and reconciles the network fee paid.
 - **Shareable links & JSON export**: encodes the signature and expected rows in the URL query string (`?sig=...&exp=...`) and exports a structured JSON report.
-- **Keyless public RPC with fallback**: calls `https://solana-rpc.publicnode.com` directly from the browser (verified 200 with `access-control-allow-origin: *`) and falls back to `https://api.mainnet-beta.solana.com` on rate limits or outages.
+- **Keyless public RPC with fallback**: calls `https://solana-rpc.publicnode.com` directly from the browser (verified 200 with `access-control-allow-origin: *`) and falls back to `https://solana-mainnet.gateway.tatum.io` on rate limits or outages. Checked on 17 December 2026 with a browser-like request (Origin `https://solana-tx-reconciler.vercel.app`): Tatum answered `getTransaction` with HTTP 200 and allowed the origin on both the preflight and the actual response (`access-control-allow-origin` echoed the site origin), with no key. The previous fallback, `https://api.mainnet-beta.solana.com`, answered HTTP 403 to the same kind of request. Tatum also returned `result: null` for a valid signature that is not on chain, which the app reports as "not found".
 
 ## Accessibility
 
@@ -51,11 +51,11 @@ Scripts: `npm run dev`, `npm run build`, `npm run preview`, `npm test`, `npm run
 
 ## Tests
 
-`npm test` runs **28 tests** in 2 files, all passing when this README was written. No test calls a live RPC.
+`npm test` runs **30 tests** in 2 files, all passing when this README was written. No test calls a live RPC.
 
 | File | Tests | Covers |
 | --- | ---: | --- |
-| `tests/reconcile.test.ts` | 17 | Base58 & signature validation, explorer URL extraction, exact decimal formatting/parsing, real mainnet fixtures (SOL transfer, USDC transfer, multi-mint, failed tx), synthetic multi-token swap match/mismatch, JSON report, share URL round-trip, RPC fallback and error handling |
+| `tests/reconcile.test.ts` | 19 | Base58 & signature validation, explorer URL extraction, exact decimal formatting/parsing, real mainnet fixtures (SOL transfer, USDC transfer, multi-mint, failed tx), synthetic multi-token swap match/mismatch, JSON report, share URL round-trip, RPC fallback, endpoint list and error handling |
 | `tests/app.test.tsx` | 11 | Validation error summary and focus, SOL match, SPL mismatch, failed tx banner, not-found and RPC error states, plus 5 axe-core checks in jsdom (empty form, validation error, reconciled result, failed tx, RPC error) |
 
 Also run and passing: `tsc --noEmit`, `eslint .` and `vite build`.

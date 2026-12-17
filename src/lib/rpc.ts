@@ -24,7 +24,7 @@ export class TransactionNotFoundError extends Error {
 
 export const PUBLIC_ENDPOINTS: readonly string[] = [
   "https://solana-rpc.publicnode.com",
-  "https://api.mainnet-beta.solana.com",
+  "https://solana-mainnet.gateway.tatum.io",
 ];
 
 export interface RawAccountKey {
