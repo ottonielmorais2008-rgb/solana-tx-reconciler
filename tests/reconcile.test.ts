@@ -14,6 +14,7 @@ import {
   describeRpcError,
   fetchTransaction,
   RpcError,
+  PUBLIC_ENDPOINTS,
   TransactionNotFoundError,
   type RawTransactionResult,
 } from "../src/lib/rpc";
@@ -274,5 +275,30 @@ describe("RPC client and fallback", () => {
     ).rejects.toBeInstanceOf(RpcError);
     expect(describeRpcError(new RpcError("rate-limit", "429"))).toContain("rate-limited");
     expect(describeRpcError(new TransactionNotFoundError(sig))).toContain("not found");
+  });
+});
+
+
+describe("public endpoints", () => {
+  it("uses publicnode first and the keyless Tatum gateway as the fallback", () => {
+    expect(PUBLIC_ENDPOINTS).toEqual([
+      "https://solana-rpc.publicnode.com",
+      "https://solana-mainnet.gateway.tatum.io",
+    ]);
+    expect(PUBLIC_ENDPOINTS).not.toContain("https://api.mainnet-beta.solana.com");
+  });
+
+  it("moves to the fallback when the first endpoint fails with HTTP 403", async () => {
+    const calls: string[] = [];
+    const fetchFn = async (url: string) => {
+      calls.push(url);
+      if (url === PUBLIC_ENDPOINTS[0]) {
+        return new Response(JSON.stringify({ error: { code: 403, message: "Forbidden" } }), { status: 403 });
+      }
+      return new Response(JSON.stringify({ jsonrpc: "2.0", id: 1, result: txSol }), { status: 200 });
+    };
+    const out = await fetchTransaction(txSol.transaction.signatures[0], { fetchFn });
+    expect(calls).toEqual([...PUBLIC_ENDPOINTS]);
+    expect(out.endpoint).toBe(PUBLIC_ENDPOINTS[1]);
   });
 });
